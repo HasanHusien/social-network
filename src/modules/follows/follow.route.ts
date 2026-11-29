@@ -1,4 +1,5 @@
 import express from "express";
+const router = express.Router();
 import {
   followUser,
   getFollowers,
@@ -10,7 +11,6 @@ import {
   getFollowStats,
 } from "./follow.controller.js";
 import { protect } from "../../middlewares/protect.js";
-const router = express.Router();
 
 router.use(protect);
 router.get("/:userId/followers", getFollowers);

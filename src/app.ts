@@ -5,6 +5,7 @@ import userRouter from "./modules/users/user.routes.js";
 import postRouter from "./modules/posts/post.route.js";
 import commentRouter from "./modules/comments/comment.route.js";
 import followRouter from "./modules/follows/follow.route.js";
+import notificationRouter from "./modules/notifications/notification.route.js";
 
 import authRouter from "./modules/authentication/auth.routes.js";
 import { notFound, errorHandler } from "./middlewares/index.js";
@@ -22,6 +23,7 @@ app.use("/network/users", userRouter);
 app.use("/network/posts", postRouter);
 app.use("/network/comments", commentRouter);
 app.use("/network/follows", followRouter);
+app.use("/network/notification", notificationRouter);
 
 app.use(notFound);
 app.use(errorHandler);

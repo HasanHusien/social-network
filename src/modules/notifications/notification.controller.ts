@@ -1,11 +1,9 @@
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
-import { APIFeatures } from "../../utils/apiFeatures.js";
-import { AppError } from "../../utils/appError.js";
-import { catchAsync } from "../../utils/catchAsync.js";
+import { APIFeatures, AppError, catchAsync } from "../../utils/index.js";
 import { Notification } from "./notification.model.js";
 
 // @rote GET network/notifications
-const getNotification = catchAsync(async (req, res, _next) => {
+const getNotifications = catchAsync(async (req, res, _next) => {
   const features = new APIFeatures(
     Notification.find({
       recipient: req.user._id,
@@ -40,4 +38,26 @@ const getNotification = catchAsync(async (req, res, _next) => {
   });
 });
 
-export { getNotification };
+// @route PUT /network/notification/:id/read
+const markNotificationAsRead = catchAsync(async (req, res, next) => {
+  const notification = await Notification.findByIdAndUpdate(
+    {
+      _id: req.params.id,
+      recipient: req.user._id,
+    },
+    { isRead: true, readAt: new Date() },
+    { new: true },
+  );
+
+  if (!notification)
+    return new AppError("Notification is not found", HTTP_STATUS.BAD_REQUEST);
+
+  res.status(HTTP_STATUS.OK).json({
+    status: "success",
+    message: "Notification marked as read successfully.",
+    data: {
+      notification,
+    },
+  });
+});
+export { getNotifications, markNotificationAsRead };
