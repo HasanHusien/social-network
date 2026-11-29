@@ -39,7 +39,7 @@ const getNotifications = catchAsync(async (req, res, _next) => {
 });
 
 // @route PUT /network/notification/:id/read
-const markNotificationAsRead = catchAsync(async (req, res, next) => {
+const markNotificationAsRead = catchAsync(async (req, res, _next) => {
   const notification = await Notification.findByIdAndUpdate(
     {
       _id: req.params.id,
@@ -60,4 +60,23 @@ const markNotificationAsRead = catchAsync(async (req, res, next) => {
     },
   });
 });
-export { getNotifications, markNotificationAsRead };
+
+// @route PUT /network/notifications/read-all
+const markAllNotificationAsRead = catchAsync(async (req, res, next) => {
+  const notifications = await Notification.updateMany(
+    { recipient: req.user._id, isRead: false },
+    { isRead: true, readAt: new Date() },
+  );
+
+  if (!notifications)
+    return new AppError(
+      "Notifications  not found, or You don't have any Notifications",
+      HTTP_STATUS.BAD_REQUEST,
+    );
+
+  res.status(HTTP_STATUS.OK).json({
+    status: "success",
+    message: "All notifications marked as Read",
+  });
+});
+export { getNotifications, markNotificationAsRead, markAllNotificationAsRead };
