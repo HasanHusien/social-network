@@ -79,4 +79,26 @@ const markAllNotificationAsRead = catchAsync(async (req, res, next) => {
     message: "All notifications marked as Read",
   });
 });
-export { getNotifications, markNotificationAsRead, markAllNotificationAsRead };
+
+// @route DELETE /network/notifications/:id
+const deleteNotification = catchAsync(async (req, res, _next) => {
+  await Notification.findByIdAndDelete({
+    _id: req.params.id,
+    recipient: req.user.id,
+  });
+
+  res.status(HTTP_STATUS.OK).json({
+    status: "success",
+    message: "Notification deleted successfully",
+  });
+});
+
+// @route GET /network/notifications/stats
+const getNotificationStats = catchAsync(async (req, res, next) => {});
+export {
+  getNotifications,
+  markNotificationAsRead,
+  markAllNotificationAsRead,
+  deleteNotification,
+  getNotificationStats,
+};
