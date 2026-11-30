@@ -3,7 +3,7 @@ import { APIFeatures, AppError, catchAsync } from "../../utils/index.js";
 import { Notification } from "./notification.model.js";
 
 // @rote GET network/notifications
-const getNotifications = catchAsync(async (req, res, _next) => {
+const getNotifications = catchAsync(async (req, res, next) => {
   const features = new APIFeatures(
     Notification.find({
       recipient: req.user._id,
@@ -18,9 +18,8 @@ const getNotifications = catchAsync(async (req, res, _next) => {
     .limitFields();
 
   if (!notifications)
-    return new AppError(
-      "Cannot found the notification",
-      HTTP_STATUS.BAD_REQUEST,
+    return next(
+      new AppError("Cannot found the notification", HTTP_STATUS.BAD_REQUEST),
     );
 
   const unreadNotificationCount = await Notification.countDocuments({
@@ -39,7 +38,7 @@ const getNotifications = catchAsync(async (req, res, _next) => {
 });
 
 // @route PUT /network/notification/:id/read
-const markNotificationAsRead = catchAsync(async (req, res, _next) => {
+const markNotificationAsRead = catchAsync(async (req, res, next) => {
   const notification = await Notification.findByIdAndUpdate(
     {
       _id: req.params.id,
@@ -50,7 +49,9 @@ const markNotificationAsRead = catchAsync(async (req, res, _next) => {
   );
 
   if (!notification)
-    return new AppError("Notification is not found", HTTP_STATUS.BAD_REQUEST);
+    return next(
+      new AppError("Notification is not found", HTTP_STATUS.BAD_REQUEST),
+    );
 
   res.status(HTTP_STATUS.OK).json({
     status: "success",
@@ -69,9 +70,11 @@ const markAllNotificationAsRead = catchAsync(async (req, res, next) => {
   );
 
   if (!notifications)
-    return new AppError(
-      "Notifications  not found, or You don't have any Notifications",
-      HTTP_STATUS.BAD_REQUEST,
+    return next(
+      new AppError(
+        "Notifications  not found, or You don't have any Notifications",
+        HTTP_STATUS.BAD_REQUEST,
+      ),
     );
 
   res.status(HTTP_STATUS.OK).json({
@@ -94,7 +97,39 @@ const deleteNotification = catchAsync(async (req, res, _next) => {
 });
 
 // @route GET /network/notifications/stats
-const getNotificationStats = catchAsync(async (req, res, next) => {});
+const getNotificationStats = catchAsync(async (req, res, next) => {
+  const unreadCount = await Notification.countDocuments({
+    recipient: req.user._id,
+    isRead: false,
+    active: true,
+  });
+
+  const totalCount = await Notification.countDocuments({
+    recipient: req.user._id,
+    active: true,
+  });
+
+  const typeStatus = await Notification.aggregate([
+    { $match: { recipient: req.user._id, active: true } },
+    { $group: { _id: "$type", count: { $sum: 1 } } },
+  ]);
+
+  const stats = {
+    total: totalCount,
+    unread: unreadCount,
+    byType: typeStatus.reduce((acc, stat) => {
+      acc[stat._id] = stat.count;
+      return acc;
+    }, {}),
+  };
+
+  res.status(HTTP_STATUS.OK).json({
+    status: "success",
+    data: {
+      stats,
+    },
+  });
+});
 export {
   getNotifications,
   markNotificationAsRead,
