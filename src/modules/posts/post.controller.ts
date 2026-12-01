@@ -4,9 +4,10 @@ import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { Post } from "./post.model.js";
 import { deleteOne, getAll, getOne, updateOne } from "../../factories/crud.js";
 import { likeOne } from "../../factories/resource.js";
+import { Notification } from "../notifications/notification.model.js";
 
 const createPost = catchAsync(async (req, res, next) => {
-  const { content, media, location } = req.body;
+  const { content, media, location, mentions } = req.body;
 
   if (!content || !media) {
     return next(
@@ -18,11 +19,25 @@ const createPost = catchAsync(async (req, res, next) => {
   }
 
   const post = await Post.create({
-    author: req.user.id,
+    author: req.user._id,
     content,
     media,
     location,
+    mentions,
   });
+
+  if (mentions.length > 0) {
+    const mentionN = mentions.map((userId: string) => ({
+      recipient: userId,
+      sender: req.user._id,
+      type: "mention",
+      entityType: "post",
+      entityId: post._id,
+      message: `${req.user.name} mentioned you in post`,
+    }));
+
+    await Notification.insertMany(mentionN);
+  }
 
   res.status(HTTP_STATUS.CREATED).json({
     status: "success",

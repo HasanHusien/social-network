@@ -50,6 +50,12 @@ const postSchema = new mongoose.Schema<IPost, PostModel>(
       type: Number,
       default: 0,
     },
+    mentions: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
     visibility: {
       type: String,
       enum: ["public", "private", "followers"],

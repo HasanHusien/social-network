@@ -6,6 +6,7 @@ export interface IPost {
   location: string;
   parentComment: string;
   media: any;
+  mentions:any;
   likes: string;
   visibility: string;
   likesCount: number;
