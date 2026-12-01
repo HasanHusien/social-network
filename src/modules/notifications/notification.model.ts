@@ -1,6 +1,13 @@
+import type {
+  INotification,
+  NotificationModel,
+} from "../../types/notificationTypes.js";
 import mongoose from "mongoose";
 
-const notificationSchema = new mongoose.Schema(
+const notificationSchema = new mongoose.Schema<
+  INotification,
+  NotificationModel
+>(
   {
     recipient: {
       type: mongoose.Schema.Types.ObjectId,
@@ -13,6 +20,7 @@ const notificationSchema = new mongoose.Schema(
       required: [true, "Notification must have a sender"],
     },
     type: {
+      type: String,
       enum: ["like", "comment", "reply", "follow", "follow_request", "mention"],
       required: [true, "Notification type is required"],
     },
@@ -49,4 +57,14 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export const Notification = mongoose.model("Notification", notificationSchema);
+notificationSchema.statics.createNotification = async function (
+  this: any,
+  data: any,
+) {
+  const notification = new this(data);
+  await notification.save();
+};
+export const Notification = mongoose.model<INotification, NotificationModel>(
+  "Notification",
+  notificationSchema,
+);

@@ -7,7 +7,7 @@ import { likeOne } from "../../factories/resource.js";
 import { Notification } from "../notifications/notification.model.js";
 
 const createPost = catchAsync(async (req, res, next) => {
-  const { content, media, location, mentions } = req.body;
+  const { content, media, location, mentions = [] } = req.body;
 
   if (!content || !media) {
     return next(

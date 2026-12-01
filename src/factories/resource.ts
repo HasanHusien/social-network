@@ -1,6 +1,7 @@
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 import { Follow } from "../modules/follows/follow.model.js";
 import { User } from "../modules/index.js";
+import { Notification } from "../modules/notifications/notification.model.js";
 import { APIFeatures, AppError, catchAsync } from "../utils/index.js";
 import type { NextFunction, Request, Response } from "express";
 
@@ -30,6 +31,18 @@ const likeOne = (Model: any) =>
 
     doc.likesCount = doc.likes.length;
     await doc.save();
+
+    const isValidLike = doc.author.toString() !== req.user._id.toString();
+    if (!isLiked && isValidLike) {
+      await Notification.createNotification({
+        recipient: doc.author,
+        sender: req.user._id,
+        type: "like",
+        entityType: "post",
+        entityId: doc._id,
+        message: `${req.user.name} liked your pots`,
+      });
+    }
 
     res.status(HTTP_STATUS.OK).json({
       status: "success",
