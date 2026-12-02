@@ -23,7 +23,7 @@ app.use("/network/users", userRouter);
 app.use("/network/posts", postRouter);
 app.use("/network/comments", commentRouter);
 app.use("/network/follows", followRouter);
-app.use("/network/notification", notificationRouter);
+app.use("/network/notifications", notificationRouter);
 
 app.use(notFound);
 app.use(errorHandler);

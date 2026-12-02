@@ -14,8 +14,9 @@ const getNotifications = catchAsync(async (req, res, next) => {
   const notifications = await features.query
     .populate("sender", "name photo")
     .populate("entityId", "content")
-    .sort()
-    .limitFields();
+    // .sort()
+    // .limitFields();
+  console.log(req.user._id);
 
   if (!notifications)
     return next(

@@ -7,8 +7,11 @@ import {
   markAllNotificationAsRead,
   markNotificationAsRead,
 } from "./notification.controller.js";
+import { protect } from "../../middlewares/protect.js";
 
-router.get("/notifications", getNotifications);
+router.use(protect);
+
+router.get("/", getNotifications);
 router.put("/:id/read", markNotificationAsRead);
 router.put("/read-all", markAllNotificationAsRead);
 router.delete("/:id", deleteNotification);
