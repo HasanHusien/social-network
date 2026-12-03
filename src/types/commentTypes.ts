@@ -14,11 +14,7 @@ export interface IComment {
   active: boolean;
 }
 
-export interface ICommentMethods {
-  isReply(): boolean;
-}
+export interface ICommentMethods {}
 
 // static methods && model itself
-export interface CommentModel extends Model<IComment, {}, ICommentMethods> {
-  increaseRepliesCount(parentComment: any): any;
-}
+export interface CommentModel extends Model<IComment, {}, ICommentMethods> {}

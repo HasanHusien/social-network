@@ -16,5 +16,4 @@ export interface IPost {
 
 // static methods && model itself
 export interface PostModel extends Model<IPost> {
-  increaseCommentsCount(postId: Types.ObjectId | string): Promise<void>;
 }

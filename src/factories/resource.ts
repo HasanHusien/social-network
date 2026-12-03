@@ -34,7 +34,7 @@ const likeOne = (Model: any) =>
 
     const isValidLike = doc.author.toString() !== req.user._id.toString();
 
-    if (!isLiked || isValidLike) {
+    if (!isLiked && isValidLike) {
       await Notification.createNotification({
         recipient: doc.author,
         sender: req.user._id,

@@ -6,6 +6,7 @@ import { Comment } from "./comment.model.js";
 import { Post } from "../posts/post.model.js";
 import { deleteOne, updateOne } from "../../factories/crud.js";
 import { likeOne } from "../../factories/resource.js";
+import { Notification } from "../notifications/notification.model.js";
 
 // @route POST /posts/:postId/comments
 const createComment = catchAsync(async (req, res, next) => {
@@ -54,11 +55,34 @@ const createComment = catchAsync(async (req, res, next) => {
     parentComment: parentComment ? parentCommentId : null,
   });
 
-  // update counters
-  await Post.increaseCommentsCount(postId);
-  await Comment.increaseRepliesCount(parentComment);
+  if (parentComment)
+    await Comment.findByIdAndUpdate(parentComment._id, {
+      $inc: { repliesCount: 1 },
+    });
+
+  await Post.findByIdAndUpdate(postId, {
+    $inc: { commentCount: 1 },
+  });
 
   await comment.populate("author", "name photo");
+
+  const isValid = req.user._id.toString() !== post.author.toString();
+  const notificationType = parentCommentId ? "reply" : "comment";
+  const message = parentCommentId
+    ? `
+  ${req.user.name} replied on your comment`
+    : `${req.user.name} comment on your post`;
+
+  if (isValid) {
+    await Notification.createNotification({
+      recipient: post.author,
+      sender: req.user._id,
+      type: notificationType,
+      entityType: "comment",
+      entityId: comment._id,
+      message,
+    });
+  }
 
   res.status(HTTP_STATUS.CREATED).json({
     status: "success",

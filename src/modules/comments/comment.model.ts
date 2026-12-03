@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import type { Types } from "mongoose";
 
 import type {
   CommentModel,
@@ -7,11 +6,7 @@ import type {
   ICommentMethods,
 } from "../../types/commentTypes.js";
 
-const commentSchema = new mongoose.Schema<
-  IComment,
-  CommentModel,
-  ICommentMethods
->(
+const commentSchema = new mongoose.Schema(
   {
     author: {
       type: mongoose.Schema.Types.ObjectId,
@@ -67,14 +62,6 @@ const commentSchema = new mongoose.Schema<
 
 commentSchema.index({ post: -1, parentComment: -1, createdAt: -1 });
 
-commentSchema.statics.increaseRepliesCount = async function (parentComment) {
-  if (parentComment) {
-    await this.findByIdAndUpdate(parentComment._id, {
-      $inc: { repliesCount: 1 },
-    });
-  }
-};
-
 // can put multiple methods once
 commentSchema.method({
   isReply(this: any): boolean {
@@ -82,7 +69,7 @@ commentSchema.method({
   },
 });
 
-export const Comment = mongoose.model<IComment, CommentModel>(
+export const Comment = mongoose.model(
   "Comment",
   commentSchema,
 );

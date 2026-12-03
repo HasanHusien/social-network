@@ -1,7 +1,6 @@
-import type { IPost, PostModel } from "./../../types/postTypes.js";
 import mongoose from "mongoose";
 
-const postSchema = new mongoose.Schema<IPost, PostModel>(
+const postSchema = new mongoose.Schema(
   {
     author: {
       type: mongoose.Schema.Types.ObjectId,
@@ -74,8 +73,4 @@ const postSchema = new mongoose.Schema<IPost, PostModel>(
 postSchema.index({ author: 1, createdAt: -1 });
 postSchema.index({ createdAt: -1 });
 
-postSchema.statics.increaseCommentsCount = async function (postId) {
-  await this.findByIdAndUpdate(postId, { $inc: { commentCount: 1 } });
-};
-
-export const Post = mongoose.model<IPost, PostModel>("Post", postSchema);
+export const Post = mongoose.model("Post", postSchema);
