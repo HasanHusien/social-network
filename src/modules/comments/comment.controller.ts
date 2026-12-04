@@ -18,7 +18,8 @@ const createComment = catchAsync(async (req, res, next) => {
   }
 
   const post = await Post.findById(postId);
-  if (!post || !post.active) {
+
+  if (!post) {
     return next(new AppError("Cannot find post", HTTP_STATUS.NOT_FOUND));
   }
 
@@ -83,8 +84,31 @@ const createComment = catchAsync(async (req, res, next) => {
       message,
     });
   }
+  // if its a reply, also notify the parent comment author
+  if (parentCommentId) {
+    const parentComment = await Comment.findById(parentCommentId);
 
-  res.status(HTTP_STATUS.CREATED).json({
+    if (!parentComment)
+      return next(
+        new AppError("Parent Comment not found", HTTP_STATUS.BAD_REQUEST),
+      );
+
+    if (
+      parentComment.author.toString() !== req.user._id.toString() &&
+      parentComment.author.toString() !== post.author.toString()
+    ) {
+      await Notification.createNotification({
+        recipient: parentComment.author,
+        sender: req.user._id,
+        type: "reply",
+        entityType: "comment",
+        entityId: comment._id,
+        message: `${req.user.name} replied to your comment`,
+      });
+    }
+  }
+
+  res.status(HTTP_STATUS.OK).json({
     status: "success",
     data: { comment },
   });

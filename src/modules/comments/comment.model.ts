@@ -62,6 +62,10 @@ const commentSchema = new mongoose.Schema(
 
 commentSchema.index({ post: -1, parentComment: -1, createdAt: -1 });
 
+commentSchema.pre(/^find/, function (this: any) {
+  this.find({ active: { $ne: false } });
+});
+
 // can put multiple methods once
 commentSchema.method({
   isReply(this: any): boolean {
@@ -69,7 +73,4 @@ commentSchema.method({
   },
 });
 
-export const Comment = mongoose.model(
-  "Comment",
-  commentSchema,
-);
+export const Comment = mongoose.model("Comment", commentSchema);

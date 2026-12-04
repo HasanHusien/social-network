@@ -11,7 +11,7 @@ const getUser = getOne(User);
 const updateUser = updateOne(User);
 const deleteUser = deleteOne(User);
 
-const multerFilter = (req: any, file: any, cb: any) => {
+const multerFilter = (_req: any, file: any, cb: any) => {
   if (file.mimetype.startWith("image")) {
     cb(null, true);
   } else {
@@ -49,7 +49,7 @@ const getMe: RequestHandler = (req, _res, next) => {
   next();
 };
 
-const updateMe: RequestHandler = catchAsync(async (req, res, next) => {
+const updateMe = catchAsync(async (req, res, next) => {
   if (req.body.password) {
     return next(
       new AppError(
@@ -75,7 +75,7 @@ const updateMe: RequestHandler = catchAsync(async (req, res, next) => {
   });
 });
 
-const deleteMe: RequestHandler = catchAsync(async (req, res, next) => {
+const deleteMe = catchAsync(async (req, res, next) => {
   await User.findByIdAndUpdate(req.user.id, { active: false });
 
   res.status(HTTP_STATUS.NO_CONTENT).json({
@@ -84,7 +84,7 @@ const deleteMe: RequestHandler = catchAsync(async (req, res, next) => {
   });
 });
 
-const createUser = (req: any, res: any) => {
+const createUser = (_req: any, res: any) => {
   res.status(HTTP_STATUS.SERVER_ERROR).json({
     status: "error",
     message:

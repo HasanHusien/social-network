@@ -73,4 +73,8 @@ const postSchema = new mongoose.Schema(
 postSchema.index({ author: 1, createdAt: -1 });
 postSchema.index({ createdAt: -1 });
 
+postSchema.pre(/^find/, function (this: any) {
+  this.find({ active: { $ne: false } });
+});
+
 export const Post = mongoose.model("Post", postSchema);
