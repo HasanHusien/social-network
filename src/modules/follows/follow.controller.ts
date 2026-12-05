@@ -154,6 +154,15 @@ const acceptFollowRequests = catchAsync(async (req, res, next) => {
   follow.status = "accepted";
   await follow.save();
 
+  await Notification.createNotification({
+    recipient: targetUserId,
+    sender: sourceUserId,
+    type: "follow",
+    entityType: "user",
+    entityId: sourceUserId,
+    message: `${req.user.name} accepted your follow request`,
+  });
+
   res.status(HTTP_STATUS.ACCEPTED).json({
     status: "success",
     message: "Follow request accepted",
