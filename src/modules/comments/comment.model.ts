@@ -1,11 +1,5 @@
 import mongoose from "mongoose";
 
-import type {
-  CommentModel,
-  IComment,
-  ICommentMethods,
-} from "../../types/commentTypes.js";
-
 const commentSchema = new mongoose.Schema(
   {
     author: {

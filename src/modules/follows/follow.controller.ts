@@ -4,6 +4,7 @@ import { User } from "../users/user.model.js";
 import { Follow } from "./follow.model.js";
 import { parseObjectId } from "../../utils/parseObjectId.js";
 import { getFollowList } from "../../factories/resource.js";
+import { Notification } from "../notifications/notification.model.js";
 
 // @route  GET /api/follow/:userId/followers | following
 const getFollowers = getFollowList("followers");
@@ -60,7 +61,25 @@ const followUser = catchAsync(async (req, res, next) => {
     $inc: { followersCount: 1 },
   });
 
-  // PUSH FOLLOWER && FOLLOWING OBJECTID HIRE.
+  if (!targetUser.privacy.isPrivateAccount) {
+    await Notification.createNotification({
+      recipient: targetUserId,
+      sender: sourceUserId,
+      type: "follow",
+      entityType: "user",
+      entityId: sourceUserId,
+      message: `${req.user.name} started following you`,
+    });
+  } else {
+    await Notification.createNotification({
+      recipient: targetUserId,
+      sender: sourceUserId,
+      type: "follow_request",
+      entityType: "user",
+      entityId: sourceUserId,
+      message: `${req.user.name} sent you a follow request`,
+    });
+  }
 
   res.status(HTTP_STATUS.OK).json({
     status: "success",

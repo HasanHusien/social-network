@@ -41,7 +41,7 @@ const likeOne = (Model: any) =>
         type: "like",
         entityType: "post",
         entityId: doc._id,
-        message: `${req.user.name} liked your pots`,
+        message: `${req.user.name} gave you a like!`,
       });
     }
 
