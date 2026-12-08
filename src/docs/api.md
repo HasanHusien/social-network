@@ -1,0 +1,343 @@
+# API Reference
+
+**Base URL:** `http://localhost:3000/network`
+
+> Paths below follow the project's route comments (for example `PATCH /network/users/updateMe`). If a path differs in your code, update it here.
+
+## Conventions
+
+### Authentication
+Protected routes need a JWT in the header:
+
+```
+Authorization: Bearer <token>
+```
+
+### Success response
+
+```json
+{
+  "status": "success",
+  "data": { }
+}
+```
+
+### Error response
+
+```json
+{
+  "status": "fail",
+  "message": "Human readable error message"
+}
+```
+
+### Common status codes
+
+| Code | Meaning                                        |
+| ---- | ---------------------------------------------- |
+| 200  | OK                                             |
+| 201  | Created                                        |
+| 204  | No content (deleted)                           |
+| 400  | Bad request / validation error                 |
+| 401  | Missing or invalid token                       |
+| 403  | Not allowed to perform this action             |
+| 404  | Resource not found                             |
+| 409  | Conflict (for example duplicate email)         |
+| 500  | Server error                                   |
+
+### Pagination (list endpoints)
+
+| Query param | Example            | Description                |
+| ----------- | ------------------ | -------------------------- |
+| `page`      | `?page=2`          | Page number                |
+| `limit`     | `?limit=20`        | Items per page             |
+| `sort`      | `?sort=-createdAt` | Sort field, `-` = desc     |
+
+---
+
+## Authentication
+
+### POST /network/authentication/register
+Create a new account.
+
+- **Access:** Public
+- **Body (JSON):**
+
+```json
+{
+  "name": "user",
+  "email": "user@example.com",
+  "password": "StrongPass123"
+}
+```
+
+- **Success:** `201`
+
+```json
+{
+  "status": "success",
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "data": {
+    "user": {
+      "_id": "665f1c2e8a1b2c3d4e5f6a7b",
+      "name": "user",
+      "email": "user@example.com"
+    }
+  }
+}
+```
+
+- **Errors:** `400` invalid input, `409` email already exists
+
+### POST /network/authentication/login
+Log in and receive a token.
+
+- **Access:** Public
+- **Body (JSON):**
+
+```json
+{
+  "email": "user@example.com",
+  "password": "StrongPass123"
+}
+```
+
+- **Success:** `200` with the same shape as signup
+- **Errors:** `400` missing fields, `401` wrong email or password
+
+---
+
+## Users
+
+### GET /network/users/me
+Get the logged-in user's profile.
+
+- **Access:** Authenticated
+- **Success:** `200`
+
+```json
+{
+  "status": "success",
+  "data": {
+    "user": {
+      "_id": "665f1c2e8a1b2c3d4e5f6a7b",
+      "name": "user",
+      "email": "user@example.com",
+      "photo": "uploads/users/user-665f1c2e.jpeg"
+    }
+  }
+}
+```
+
+### PATCH /network/users/updateMe
+Update the logged-in user's profile and photo.
+
+- **Access:** Authenticated
+- **Content-Type:** `multipart/form-data`
+- **Fields:**
+
+| Field   | Type | Notes                 |
+| ------- | ---- | --------------------- |
+| `name`  | text | Optional              |
+| `photo` | file | Optional, images only |
+
+- **Success:** `200` with the updated user
+- **Errors:** `400` file is not an image, `401` unauthorized
+
+### GET /network/users
+List users.
+
+- **Access:** Authenticated
+- **Success:** `200` with an array of users
+
+### GET /network/users/:id
+Get one user by id.
+
+- **Access:** Authenticated
+- **Errors:** `404` user not found
+
+### PATCH /network/users/:id
+Update a user.
+
+- **Access:** Authenticated (admin or owner)
+
+### DELETE /network/users/:id
+Delete a user.
+
+- **Access:** Authenticated (admin or owner)
+- **Success:** `204`
+
+---
+
+## Posts
+
+### POST /network/posts
+Create a post.
+
+- **Access:** Authenticated
+- **Body:**
+
+```json
+{
+  "content": "My first post!",
+  "privacy": "public",
+  "media": [
+    { "type": "image", "url": "https://example.com/photo.jpg" }
+  ]
+}
+```
+
+- **Success:** `201`
+
+```json
+{
+  "status": "success",
+  "data": {
+    "post": {
+      "_id": "6660aa11bb22cc33dd44ee55",
+      "author": "665f1c2e8a1b2c3d4e5f6a7b",
+      "content": "My first post!",
+      "media": [{ "type": "image", "url": "https://example.com/photo.jpg" }],
+      "likesCount": 0,
+      "commentCount": 0,
+      "privacy": "public",
+      "createdAt": "2026-12-08T10:15:00.000Z"
+    }
+  }
+}
+```
+
+- **Errors:** `400` more than 10 media items or invalid data
+
+### GET /network/posts
+List posts.
+
+- **Access:** Authenticated
+- **Query:** `page`, `limit`, `sort`
+- **Success:** `200` with an array of posts
+
+### GET /network/posts/:id
+Get one post.
+
+- **Access:** Authenticated
+- **Errors:** `404` post not found or inactive
+
+### PATCH /network/posts/:id
+Update your own post.
+
+- **Access:** Authenticated (author only)
+- **Body:** any of `content`, `privacy`, `media`
+- **Errors:** `403` not the author, `404` not found
+
+### DELETE /network/posts/:id
+Delete your own post.
+
+- **Access:** Authenticated (author only)
+- **Success:** `204`
+
+### GET /network/users/:userId/posts
+List posts of a specific user.
+
+- **Access:** Authenticated
+
+### POST /network/posts/:id/like
+Like or unlike a post (toggle).
+
+- **Access:** Authenticated
+- **Success:** `200`
+
+```json
+{
+  "status": "success",
+  "data": { "liked": true, "likesCount": 12 }
+}
+```
+
+---
+
+## Comments
+
+### POST /network/posts/:postId/comments
+Add a comment, or a reply when `parentCommentId` is sent.
+
+- **Access:** Authenticated
+- **Body:**
+
+```json
+{
+  "content": "Great post!",
+  "parentCommentId": "6661bb22cc33dd44ee55ff66"
+}
+```
+
+`parentCommentId` is optional. Omit it for a top-level comment.
+
+- **Success:** `201`
+
+```json
+{
+  "status": "success",
+  "data": {
+    "comment": {
+      "_id": "6661cc33dd44ee55ff66aa77",
+      "author": "665f1c2e8a1b2c3d4e5f6a7b",
+      "post": "6660aa11bb22cc33dd44ee55",
+      "content": "Great post!",
+      "parentComment": null,
+      "repliesCount": 0,
+      "likesCount": 0
+    }
+  }
+}
+```
+
+- **Errors:** `400` empty or over 1000 characters, `404` post or parent comment not found
+
+### GET /network/posts/:postId/comments
+List top-level comments of a post.
+
+- **Access:** Authenticated
+- **Query:** `page`, `limit`
+
+### GET /network/comments/:commentId/replies
+List replies of a comment.
+
+- **Access:** Authenticated
+
+### PATCH /network/comments/:id
+Edit your own comment.
+
+- **Access:** Authenticated (author only)
+
+### DELETE /network/comments/:id
+Delete your own comment.
+
+- **Access:** Authenticated (author only)
+- **Success:** `204`
+
+### POST /network/comments/:id/like
+Like or unlike a comment (toggle).
+
+- **Access:** Authenticated
+
+---
+
+## Follows
+
+### POST /network/users/:id/follow
+Follow a user.
+
+- **Access:** Authenticated
+- **Errors:** `400` cannot follow yourself, `404` user not found, `409` already following
+
+### DELETE /network/users/:id/follow
+Unfollow a user.
+
+- **Access:** Authenticated
+- **Success:** `204`
+
+### GET /network/users/:id/followers
+List a user's followers.
+
+### GET /network/users/:id/following
+List the users someone follows.

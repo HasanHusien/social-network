@@ -1,0 +1,95 @@
+# Social Backend
+
+A RESTful backend for a social network, built with **Node.js, Express, TypeScript, MongoDB (Mongoose)** and **JWT** authentication. Users can sign up, publish posts with images or videos, comment and reply, like content, and follow other users.
+
+> **Live API docs:** _add your Swagger / deployed URL here_
+> **Postman collection:** [`docs/postman.md`](docs/postman.md)
+
+---
+
+## Features
+
+- **Authentication**: sign up, log in, JWT-protected routes, password hashing
+- **Users**: profile, update profile, upload a profile photo (Multer + Sharp)
+- **Posts**: create, read, update, delete, list a user's posts, like / unlike, privacy levels
+- **Comments**: comment on posts, nested replies, comment likes
+- **Follows**: follow / unfollow, followers and following lists
+- **Centralized error handling** with a custom `AppError` and `catchAsync` wrapper
+- **Reusable CRUD factories** to keep controllers short
+
+## Tech Stack
+
+| Layer        | Technology                         |
+| ------------ | ---------------------------------- |
+| Runtime      | Node.js                            |
+| Framework    | Express                            |
+| Language     | TypeScript                         |
+| Database     | MongoDB with Mongoose              |
+| Auth         | JSON Web Tokens (JWT)              |
+| File uploads | Multer (memory storage) + Sharp    |
+| Tooling      | Prettier, Postman                  |
+
+## Quick Start
+
+```bash
+# 1. Clone and install
+git clone https://github.com/HasanHusien/social-backend.git
+cd social-backend
+npm install
+
+# 2. Configure environment
+cp .env.example .env     # then fill in the values
+
+# 3. Run in development
+npm run dev
+```
+
+The API runs at `http://localhost:3000` by default. Full instructions are in [`docs/setup.md`](docs/setup.md).
+
+## Documentation
+
+| Document                                   | What it covers                                      |
+| ------------------------------------------ | --------------------------------------------------- |
+| [Setup](docs/setup.md)                     | Requirements, environment variables, scripts        |
+| [Architecture](docs/architecture.md)       | Folder structure, request flow, design decisions    |
+| [Database](docs/database.md)               | Collections, fields, relationships, indexes         |
+| [API Reference](docs/api.md)               | Every endpoint with request and response examples   |
+| [Postman](docs/postman.md)                 | How to import and use the Postman collection        |
+
+## Project Structure
+
+```
+src/
+├── common/        shared types and helpers
+├── config/        environment and database configuration
+├── constants/     HTTP status codes and other constants
+├── data/          seed / static data
+├── factories/     reusable CRUD handlers
+├── integrations/  third-party services
+├── loaders/       app startup (express, mongoose, routes)
+├── middlewares/   auth, error handler, validators
+├── modules/       feature modules (authentication, users, posts, comments, follows)
+└── utils/         AppError, catchAsync, filterObj
+```
+
+## Scripts
+
+| Command           | Description                         |
+| ----------------- | ----------------------------------- |
+| `npm run dev`     | Start with auto-reload              |
+| `npm run build`   | Compile TypeScript to `dist/`       |
+| `npm start`       | Run the compiled build              |
+
+## Roadmap
+
+- [x] Authentication and users
+- [x] Posts
+- [x] Comments and replies
+- [ ] Likes endpoints
+- [ ] Notifications
+- [ ] Automated tests
+- [ ] Swagger / OpenAPI documentation
+
+## License
+
+MIT

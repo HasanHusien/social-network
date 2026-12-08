@@ -1,11 +1,11 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
-import type { IUser, IUserModel } from "../../types/userTypes.js";
-import mongoose, { mongo, Query } from "mongoose";
+import type { IUser, IUserMethods, IUserModel } from "../../types/userTypes.js";
+import mongoose, { Query } from "mongoose";
 import validator from "validator";
 
-export const userSchema = new mongoose.Schema<IUser, IUserModel>({
+export const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>({
   name: {
     type: String,
     required: [true, "Name is required"],

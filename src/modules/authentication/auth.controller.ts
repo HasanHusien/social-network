@@ -1,11 +1,12 @@
 import crypto from "crypto";
-import type { RequestHandler } from "express";
 import { AppError, catchAsync } from "../../utils/index.js";
 import { sendToken } from "../../utils/sendToken.js";
 import { User } from "../index.js";
 import { SendEmail } from "../../integrations/emails/email.service.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
+import type { RequestHandler } from "express";
 
+// @route POST /network/authentication/register
 const register = catchAsync(async (req, res, _next) => {
   const user = await User.create({
     name: req.body.name,
@@ -19,12 +20,13 @@ const register = catchAsync(async (req, res, _next) => {
   sendToken(user, HTTP_STATUS.OK, res);
 });
 
+// @route POST /network/authentication/login
 const login = catchAsync(async (req, res, next) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return next(
       new AppError(
-        "Please provide email and passowrd",
+        "Please provide email and password",
         HTTP_STATUS.BAD_REQUEST,
       ),
     );
@@ -39,6 +41,7 @@ const login = catchAsync(async (req, res, next) => {
   sendToken(user, HTTP_STATUS.OK, res);
 });
 
+// @route PATCH /network/authentication/logout
 const logout: RequestHandler = (_req, res, _next) => {
   res.cookie("jwt", "logout", {
     expires: new Date(Date.now() + 10 * 1000),
@@ -48,16 +51,12 @@ const logout: RequestHandler = (_req, res, _next) => {
   res.status(200).json({ status: "success" });
 };
 
+// @route PATCH /network/authentication/updatePassword
 const updatePassword: RequestHandler = catchAsync(async (req, res, next) => {
-  const user = await User.findById(req.user.id).select("+password");
+  const user = await User.findById(req.user._id).select("+password");
 
   if (!user) {
-    return next(
-      new AppError(
-        "Something went wrong please try again",
-        HTTP_STATUS.BAD_REQUEST,
-      ),
-    );
+    return next(new AppError("Cannot find user", HTTP_STATUS.BAD_REQUEST));
   }
 
   if (!(await user.correctPassword(req.body.password, user.password))) {
@@ -73,7 +72,8 @@ const updatePassword: RequestHandler = catchAsync(async (req, res, next) => {
   sendToken(user, HTTP_STATUS.OK, res);
 });
 
-const forgetPassword: RequestHandler = catchAsync(async (req, _res, next) => {
+// @route POST /network/authentication/forgetPassword
+const forgetPassword = catchAsync(async (req, _res, next) => {
   const user = await User.findOne({ email: req.body.email });
 
   if (!user) {
@@ -106,7 +106,8 @@ const forgetPassword: RequestHandler = catchAsync(async (req, _res, next) => {
   }
 });
 
-const resetPassword: RequestHandler = catchAsync(async (req, res, next) => {
+// @route PATCH /network/authentication/resetPassword
+const resetPassword = catchAsync(async (req, res, next) => {
   const { token } = req.params;
 
   if (typeof token !== "string") {

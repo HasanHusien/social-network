@@ -4,6 +4,7 @@ const router = express.Router();
 import {
   forgetPassword,
   login,
+  logout,
   register,
   resetPassword,
   updatePassword,
@@ -11,9 +12,10 @@ import {
 
 router.post("/register", register);
 router.post("/login", login);
+router.patch("/logout", logout);
 
+router.patch("/updatePassword", updatePassword);
 router.post("/forgetPassword", forgetPassword);
 router.patch("resetToken/:token", resetPassword);
-router.patch("/updatePassword", updatePassword);
 
 export default router;

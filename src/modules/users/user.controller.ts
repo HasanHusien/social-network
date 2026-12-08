@@ -1,16 +1,15 @@
 import multer from "multer";
 import sharp from "sharp";
-import type { RequestHandler } from "express";
 import { User } from "../index.js";
 import { deleteOne, getAll, getOne, updateOne } from "../../factories/crud.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { catchAsync, filterObj, AppError } from "../../utils/index.js";
+import type { RequestHandler } from "express";
 
 const getAllUsers = getAll(User);
 const getUser = getOne(User);
 const updateUser = updateOne(User);
 const deleteUser = deleteOne(User);
-
 const multerFilter = (_req: any, file: any, cb: any) => {
   if (file.mimetype.startWith("image")) {
     cb(null, true);
@@ -25,15 +24,17 @@ const multerFilter = (_req: any, file: any, cb: any) => {
   }
 };
 
+// @route PATCH /network/users/updateMe
 const uploadUserPhoto = multer({
   storage: multer.memoryStorage(),
   fileFilter: multerFilter,
 }).single("photo");
 
-const resizeUserPhoto: RequestHandler = catchAsync(async (req, _res, next) => {
+// @route PATCH /network/users/updateMe
+const resizeUserPhoto = catchAsync(async (req, _res, next) => {
   if (!req.file) return next();
 
-  req.file.filename = `user-${req.user.id}-${Date.now()}.jpeg`;
+  req.file.filename = `user-${req.user._id}-${Date.now()}.jpeg`;
 
   await sharp(req.file.filename)
     .resize(500, 500)
@@ -44,11 +45,7 @@ const resizeUserPhoto: RequestHandler = catchAsync(async (req, _res, next) => {
   next();
 });
 
-const getMe: RequestHandler = (req, _res, next) => {
-  req.params.id = req.user.id;
-  next();
-};
-
+// @route PATCH /network/users/updateMe
 const updateMe = catchAsync(async (req, res, next) => {
   if (req.body.password) {
     return next(
@@ -75,7 +72,7 @@ const updateMe = catchAsync(async (req, res, next) => {
   });
 });
 
-const deleteMe = catchAsync(async (req, res, next) => {
+const deleteMe = catchAsync(async (req, res, _next) => {
   await User.findByIdAndUpdate(req.user.id, { active: false });
 
   res.status(HTTP_STATUS.NO_CONTENT).json({
@@ -90,6 +87,11 @@ const createUser = (_req: any, res: any) => {
     message:
       "This route is not defined, Please use authentication/register instead",
   });
+};
+
+const getMe: RequestHandler = (req, _res, next) => {
+  req.params.id = req.user.id;
+  next();
 };
 
 export {

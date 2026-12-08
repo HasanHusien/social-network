@@ -23,12 +23,16 @@ export interface IUser {
   active: boolean;
 }
 
-// model && statics
-export interface IUserModel extends Model<IUser> {
+export interface IUserMethods {
   correctPassword(
     candidatePassword: string,
     userPassword: string,
   ): Promise<boolean>;
+
   changePasswordAfter(JWTTimestamp: number): boolean;
   createPasswordResetToken(): string;
 }
+// export interface CommentModel extends Model<IComment, {}, ICommentMethods> {}
+
+// model && statics
+export interface IUserModel extends Model<IUser, {}, IUserMethods> {}
