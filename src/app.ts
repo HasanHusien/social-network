@@ -9,44 +9,40 @@ import notificationRouter from "./modules/notifications/notification.route.js";
 import authRouter from "./modules/authentication/auth.routes.js";
 import helmet from "helmet";
 import hpp from "hpp";
-import xss from "xss-clean";
 import cors from "cors";
 import compression from "compression";
 import mongoSanitize from "express-mongo-sanitize";
-import rateLimit from "express-rate-limit";
 import { notFound, errorHandler } from "./middlewares/index.js";
+import { env } from "./config/env.js";
+import { authLimiter, globalLimiter } from "./middlewares/rateLimiters.js";
 
 const app = express();
 
-app.use(compression);
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
+app.use(helmet());
 app.use(
   cors({
+    // origin: ["http://localhost:3000", "https://myapp.com"],
     origin: true,
     credentials: true,
   }),
 );
 
-app.use(express.json());
+app.use("/network", globalLimiter);
+
+app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
-app.use(helmet());
-app.use(hpp());
-app.use(xss());
-
 app.use(mongoSanitize());
-if (process.env.NODE_ENV === "development") {
-  app.use(morgan("dev"));
-}
+app.use(compression());
+app.use(hpp());
 
-const limiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 60 minutes
-  max: 120, // 120 try
-  message: "Too many requests from this IP, Please try again in an hour!",
-});
+app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
+app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
-app.use("/network", limiter);
-app.use("/network/authentication", authRouter);
+app.use("/network/authentication", authLimiter, authRouter);
 app.use("/network/users", userRouter);
 app.use("/network/posts", postRouter);
 app.use("/network/comments", commentRouter);
