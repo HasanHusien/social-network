@@ -54,24 +54,11 @@ Authorization: Bearer <token>
 | `sort`      | `?sort=-createdAt` | Sort field, `-` = desc     |
 
 ---
-
 ## Authentication
 
-### POST /network/authentication/register
-Create a new account.
+Base path: `/network/authentication`
 
-- **Access:** Public
-- **Body (JSON):**
-
-```json
-{
-  "name": "user",
-  "email": "user@example.com",
-  "password": "StrongPass123"
-}
-```
-
-- **Success:** `201`
+Routes that return a token (`register`, `login`, `updatePassword`, `resetPassword`) respond with the same shape:
 
 ```json
 {
@@ -87,7 +74,23 @@ Create a new account.
 }
 ```
 
-- **Errors:** `400` invalid input, `409` email already exists
+### POST /network/authentication/register
+Create a new account.
+
+- **Access:** Public
+- **Body (JSON):**
+
+```json
+{
+  "name": "Hasusersan",
+  "email": "user@example.com",
+  "password": "StrongPass123",
+  "passwordConfirm": "StrongPass123"
+}
+```
+
+- **Success:** `201` with a token
+- **Errors:** `400` validation error or passwords do not match, `409` email already exists
 
 ### POST /network/authentication/login
 Log in and receive a token.
@@ -102,10 +105,86 @@ Log in and receive a token.
 }
 ```
 
-- **Success:** `200` with the same shape as signup
+- **Success:** `200` with a token
 - **Errors:** `400` missing fields, `401` wrong email or password
 
----
+### PATCH /network/authentication/logout
+Log the user out by replacing the `jwt` cookie with a short-lived dummy value (it expires after 10 seconds). The cookie is `httpOnly`.
+
+- **Access:** Public
+- **Body:** none
+- **Success:** `200`
+
+```json
+{
+  "status": "success"
+}
+```
+
+> If you send the token in the `Authorization` header instead of the cookie, the client must also delete the token on its side.
+
+### PATCH /network/authentication/updatePassword
+Change the password of the logged-in user.
+
+- **Access:** Authenticated
+- **Body (JSON):**
+
+```json
+{
+  "passwordCurrent": "StrongPass123",
+  "password": "NewStrongPass456",
+  "passwordConfirm": "NewStrongPass456"
+}
+```
+
+| Field             | Description                       |
+| ----------------- | --------------------------------- |
+| `passwordCurrent` | The user's current password       |
+| `password`        | The new password                  |
+| `passwordConfirm` | Must match the new password       |
+
+- **Success:** `200` with a new token (the old token should no longer be used)
+- **Errors:** `400` user not found or passwords do not match, `401` current password is wrong or token is missing
+
+### POST /network/authentication/forgetPassword
+Send a password reset link to the user's email.
+
+- **Access:** Public
+- **Body (JSON):**
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+- **Success:** `200`
+
+```json
+{
+  "status": "success",
+  "message": "Reset link sent to email"
+}
+```
+
+- **Errors:** `404` no user with this email, `500` the email could not be sent (the reset token is discarded, so try again)
+
+### PATCH /network/authentication/resetPassword/:token
+Set a new password using the token from the reset email.
+
+- **Access:** Public
+- **URL param:** `token`, the raw token from the email link
+- **Body (JSON):**
+
+```json
+{
+  "password": "NewStrongPass456",
+  "passwordConfirm": "NewStrongPass456"
+}
+```
+
+- **Success:** `200` with a new token
+- **Errors:** `400` token is invalid or expired, or passwords do not match
 
 ## Users
 
