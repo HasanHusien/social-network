@@ -6,7 +6,7 @@ import { SendEmail } from "../../integrations/emails/email.service.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import type { RequestHandler } from "express";
 
-const register = catchAsync(async (req, res, _next) => {
+const register = catchAsync(async (req, res, next) => {
   const user = await User.create({
     name: req.body.name,
     email: req.body.email,
@@ -15,7 +15,18 @@ const register = catchAsync(async (req, res, _next) => {
   });
   const url = `${req.protocol}://${req.get("host")}/network/users/me`;
 
-  await new SendEmail(user, url).sendWelcome();
+  // get other service instead of sendgrid cause it's STOP
+  // try {
+  //   await new SendEmail(user, url).sendWelcome();
+
+  // } catch (err) {
+  //   return next(
+  //     new AppError(
+  //       `sendgrid email error, ${err}`,
+  //       HTTP_STATUS.UNAUTHORIZED,
+  //     ),
+  //   );
+  // }
   sendToken(user, HTTP_STATUS.OK, res);
 });
 

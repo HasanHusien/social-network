@@ -11,10 +11,10 @@ import helmet from "helmet";
 import hpp from "hpp";
 import cors from "cors";
 import compression from "compression";
-import mongoSanitize from "express-mongo-sanitize";
 import { notFound, errorHandler } from "./middlewares/index.js";
 import { env } from "./config/env.js";
 import { authLimiter, globalLimiter } from "./middlewares/rateLimiters.js";
+import { sanitizeInput } from "./middlewares/sanitize.js";
 
 const app = express();
 
@@ -35,7 +35,7 @@ app.use("/network", globalLimiter);
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
-app.use(mongoSanitize());
+app.use(sanitizeInput);
 app.use(compression());
 app.use(hpp());
 
