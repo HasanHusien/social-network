@@ -9,8 +9,10 @@ import {
   resetPassword,
   updatePassword,
 } from "./auth.controller.js";
+import { validate } from "../../middlewares/validate.js";
+import { registerValidator } from "../../validators/auth.validator.js";
 
-router.post("/register", register);
+router.post("/register", validate(registerValidator), register);
 router.post("/login", login);
 router.patch("/logout", logout);
 
