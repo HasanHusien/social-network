@@ -1,6 +1,7 @@
 import express from "express";
 const router = express.Router();
 
+import { validate } from "../../middlewares/validate.js";
 import {
   forgetPassword,
   login,
@@ -9,14 +10,24 @@ import {
   resetPassword,
   updatePassword,
 } from "./auth.controller.js";
-import { validate } from "../../middlewares/validate.js";
-import { registerValidator } from "../../validators/auth.validator.js";
+import {
+  loginValidator,
+  registerValidator,
+  updatePasswordValidator,
+} from "../../validators/auth.validator.js";
+import { protect } from "../../middlewares/protect.js";
 
 router.post("/register", validate(registerValidator), register);
-router.post("/login", login);
+router.post("/login", validate(loginValidator), login);
 router.patch("/logout", logout);
 
-router.patch("/updatePassword", updatePassword);
+router.use(protect)
+
+router.patch(
+  "/updatePassword",
+  validate(updatePasswordValidator),
+  updatePassword,
+);
 router.post("/forgetPassword", forgetPassword);
 router.patch("resetToken/:token", resetPassword);
 

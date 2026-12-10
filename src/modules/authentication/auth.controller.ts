@@ -60,20 +60,21 @@ const logout: RequestHandler = (_req, res, _next) => {
 };
 
 const updatePassword = catchAsync(async (req, res, next) => {
+  const { currentPassword, newPassword, newPasswordConfirm } = req.body;
   const user = await User.findById(req.user._id).select("+password");
 
   if (!user) {
     return next(new AppError("Cannot find user", HTTP_STATUS.BAD_REQUEST));
   }
 
-  if (!(await user.correctPassword(req.body.password, user.password))) {
+  if (!(await user.correctPassword(currentPassword, user.password))) {
     return next(
       new AppError("Your current password wrong", HTTP_STATUS.UNAUTHORIZED),
     );
   }
 
-  user.password = req.body.password;
-  user.passwordConfirm = req.body.passwordConfirm;
+  user.password = newPassword;
+  user.passwordConfirm = newPasswordConfirm;
 
   await user.save();
   sendToken(user, HTTP_STATUS.OK, res);
