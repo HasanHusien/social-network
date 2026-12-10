@@ -3,6 +3,7 @@ import type { HydratedDocument, Model } from "mongoose";
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 
 import { catchAsync, AppError, APIFeatures } from "../utils/index.js";
+import type { PopulateOptions } from "mongoose";
 
 const deleteOne = (Model: any) =>
   catchAsync(async (req: Request, res: Response, next: NextFunction) => {
@@ -51,10 +52,11 @@ const createOne = <T>(Model: Model<T>) =>
     });
   });
 
-const getOne = (Model: any, popOptions?: string) =>
+const getOne = (Model: any, popOptions?: PopulateOptions, select?: string) =>
   catchAsync(async (req: Request, res: Response, next: NextFunction) => {
     let query = Model.findById(req.params.id);
 
+    if (select) query.select(select);
     if (popOptions) query = query.populate(popOptions);
     const doc = await query;
 
@@ -70,7 +72,11 @@ const getOne = (Model: any, popOptions?: string) =>
     });
   });
 
-const getAll = (Model: Model<any>, popOptions?: any, select?: string) =>
+const getAll = (
+  Model: Model<any>,
+  popOptions?: PopulateOptions,
+  select?: string,
+) =>
   catchAsync(async (req: Request, res: Response, _next: NextFunction) => {
     // To allow for nested GET reviews on tour (hack)
 
@@ -81,7 +87,7 @@ const getAll = (Model: Model<any>, popOptions?: any, select?: string) =>
       .paginate();
     // const doc = await features.query.explain();
     if (select) features.query.select(select);
-    if (popOptions) features.query.populate(popOptions)
+    if (popOptions) features.query.populate(popOptions);
     const doc = await features.query;
 
     // SEND RESPONSE

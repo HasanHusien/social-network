@@ -50,7 +50,12 @@ const getAllPosts = getAll(
   { path: "author", select: "name photo" },
   "-likes -__v",
 );
-const getPost = getOne(Post, "author");
+const getPost = getOne(
+  Post,
+  { path: "author", select: "name photo" },
+  "-likes -__v",
+);
+
 const updatePost = updateOne(Post);
 const deletePost = deleteOne(Post);
 const likePost = likeOne(Post);
