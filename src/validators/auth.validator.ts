@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resetPassword } from "../modules/authentication/auth.controller.js";
 
 export const registerValidator = z.object({
   body: z
@@ -30,6 +31,24 @@ export const updatePasswordValidator = z.object({
     })
     .refine((data) => data.newPassword === data.newPasswordConfirm, {
       message: "passwords do not match",
+      path: ["newPasswordConfirm"],
+    }),
+});
+
+export const forgetPasswordValidator = z.object({
+  body: z.object({
+    email: z.string().email("Invalid email!"),
+  }),
+});
+
+export const resetPasswordValidator = z.object({
+  body: z
+    .object({
+      newPassword: z.string().min(8, "Password should be more stronger"),
+      newPasswordConfirm: z.string(),
+    })
+    .refine((data) => data.newPassword === data.newPasswordConfirm, {
+      message: "Passwords do not match",
       path: ["newPasswordConfirm"],
     }),
 });

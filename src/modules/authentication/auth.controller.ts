@@ -80,8 +80,7 @@ const updatePassword = catchAsync(async (req, res, next) => {
   sendToken(user, HTTP_STATUS.OK, res);
 });
 
-// @route POST /network/authentication/forgetPassword
-const forgetPassword = catchAsync(async (req, _res, next) => {
+const forgetPassword = catchAsync(async (req, res, next) => {
   const user = await User.findOne({ email: req.body.email });
 
   if (!user) {
@@ -96,27 +95,33 @@ const forgetPassword = catchAsync(async (req, _res, next) => {
   const resetToken = user.createPasswordResetToken();
   await user.save({ validateBeforeSave: false });
 
-  const url = `${req.protocol}://${req.get("host")}/api/auth/resetPassword/${resetToken}`;
+  const url = `${req.protocol}://${req.get("host")}/api/authentication/resetPassword/${resetToken}`;
 
-  try {
-    await new SendEmail(user, url).sendPasswordReset();
-  } catch (err) {
-    user.passwordResetExpires = undefined;
-    user.passwordResetToken = undefined;
+  // try {
+  //   await new SendEmail(user, url).sendPasswordReset();
+  // } catch (err) {
+  //   user.passwordResetExpires = undefined;
+  //   user.passwordResetToken = undefined;
 
-    await user.save({ validateBeforeSave: false });
-    next(
-      new AppError(
-        "there was error when sending email please try again later",
-        HTTP_STATUS.SERVER_ERROR,
-      ),
-    );
-  }
+  //   await user.save({ validateBeforeSave: false });
+  //   next(
+  //     new AppError(
+  //       "there was error when sending email please try again later",
+  //       HTTP_STATUS.SERVER_ERROR,
+  //     ),
+  //   );
+  // }
+  res.status(HTTP_STATUS.OK).json({
+    status: "success",
+    message: "Reset token sent, only valid for 10 minutes",
+    resetToken,
+    url,
+  });
 });
 
-// @route PATCH /network/authentication/resetPassword
 const resetPassword = catchAsync(async (req, res, next) => {
   const { token } = req.params;
+  const { newPassword, newPasswordConfirm } = req.body;
 
   if (typeof token !== "string") {
     return next(new AppError("Invalid token", HTTP_STATUS.BAD_REQUEST));
@@ -134,8 +139,8 @@ const resetPassword = catchAsync(async (req, res, next) => {
     );
   }
 
-  user.password = req.body.password;
-  user.passwordConfirm = req.body.passwordConfirm;
+  user.password = newPassword;
+  user.passwordConfirm = newPasswordConfirm;
   user.passwordResetToken = undefined;
   user.passwordResetExpires = undefined;
 
