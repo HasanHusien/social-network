@@ -70,7 +70,7 @@ const getOne = (Model: any, popOptions?: string) =>
     });
   });
 
-const getAll = (Model: Model<any>, popOptions?: string) =>
+const getAll = (Model: Model<any>, popOptions?: any, select?: string) =>
   catchAsync(async (req: Request, res: Response, _next: NextFunction) => {
     // To allow for nested GET reviews on tour (hack)
 
@@ -80,8 +80,8 @@ const getAll = (Model: Model<any>, popOptions?: string) =>
       .limitFields()
       .paginate();
     // const doc = await features.query.explain();
-
-    if (popOptions) features.query.populate(popOptions);
+    if (select) features.query.select(select);
+    if (popOptions) features.query.populate(popOptions)
     const doc = await features.query;
 
     // SEND RESPONSE

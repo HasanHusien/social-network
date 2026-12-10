@@ -13,23 +13,20 @@ const postSchema = new mongoose.Schema(
       maxlength: [2000, "Post content cannot exceed 2000 characters"],
       trim: true,
     },
-    media: {
-      type: [
-        {
-          _id: false,
-          type: { type: String, enum: ["image", "video"], required: true },
-          url: { type: String, required: true },
-        },
-      ],
-      default: [],
-      validate: {
-        validator: (arr: unknown[]) => arr.length <= 10,
-        message: "Max media size is 10 items",
-      },
-    },
     location: {
       type: String,
       trim: true,
+    },
+    mentions: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    visibility: {
+      type: String,
+      enum: ["public", "private", "followers"],
+      default: "public",
     },
     likes: [
       {
@@ -49,16 +46,16 @@ const postSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    mentions: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-      },
-    ],
-    visibility: {
-      type: String,
-      enum: ["public", "private", "followers"],
-      default: "public",
+
+    media: {
+      type: [
+        {
+          _id: false,
+          type: { type: String, enum: ["image", "video"], required: true },
+          url: { type: String, required: true },
+        },
+      ],
+      default: [],
     },
     active: {
       type: Boolean,
@@ -68,7 +65,7 @@ const postSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-("followers");
+
 // Indexes for better performance
 postSchema.index({ author: 1, createdAt: -1 });
 postSchema.index({ createdAt: -1 });

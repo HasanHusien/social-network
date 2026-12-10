@@ -45,7 +45,11 @@ const createPost = catchAsync(async (req, res, next) => {
   });
 });
 
-const getAllPosts = getAll(Post);
+const getAllPosts = getAll(
+  Post,
+  { path: "author", select: "name photo" },
+  "-likes -__v",
+);
 const getPost = getOne(Post, "author");
 const updatePost = updateOne(Post);
 const deletePost = deleteOne(Post);
