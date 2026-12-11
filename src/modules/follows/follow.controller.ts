@@ -54,12 +54,14 @@ const followUser = catchAsync(async (req, res, next) => {
     status: targetUser.privacy.isPrivateAccount ? "pending" : "accepted",
   });
 
-  await User.findByIdAndUpdate(sourceUserId, {
-    $inc: { followingCount: 1 },
-  });
-  await User.findByIdAndUpdate(targetUserId, {
-    $inc: { followersCount: 1 },
-  });
+  if (!targetUser.privacy.isPrivateAccount) {
+    await User.findByIdAndUpdate(sourceUserId, {
+      $inc: { followingCount: 1 },
+    });
+    await User.findByIdAndUpdate(targetUserId, {
+      $inc: { followersCount: 1 },
+    });
+  }
 
   if (!targetUser.privacy.isPrivateAccount) {
     await Notification.createNotification({
@@ -87,7 +89,7 @@ const followUser = catchAsync(async (req, res, next) => {
       ? "Follow request sent"
       : "User followed successfully",
 
-    date: {
+    data: {
       follow: {
         status: follow.status,
         following: {
@@ -178,8 +180,8 @@ const rejectFollowRequests = catchAsync(async (req, res, next) => {
     return next(new AppError("Invalid Id", HTTP_STATUS.BAD_REQUEST));
 
   const follow = await Follow.findOneAndDelete({
-    follower: sourceUserId,
-    following: targetUserId,
+    follower: targetUserId,
+    following: sourceUserId,
     status: "pending",
   });
 

@@ -104,6 +104,8 @@ export const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>({
   passwordResetExpires: Date,
 });
 
+userSchema.index({ createdAt: -1 });
+
 // before saving encrypt password
 userSchema.pre("save", async function (this: any) {
   if (!this.isModified("password")) return;

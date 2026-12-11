@@ -1,8 +1,6 @@
-// middleware/validate.ts
 import type { Request, Response, NextFunction } from "express";
 import type { ZodSchema } from "zod";
 import { HTTP_STATUS } from "../constants/httpStatus.js";
-import { AppError } from "../utils/appError.js";
 
 export const validate =
   (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {

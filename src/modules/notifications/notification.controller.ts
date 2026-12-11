@@ -2,7 +2,6 @@ import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { APIFeatures, AppError, catchAsync } from "../../utils/index.js";
 import { Notification } from "./notification.model.js";
 
-// @rote GET network/notifications
 const getNotifications = catchAsync(async (req, res, next) => {
   const features = new APIFeatures(
     Notification.find({
@@ -14,9 +13,7 @@ const getNotifications = catchAsync(async (req, res, next) => {
   const notifications = await features.query
     .populate("sender", "name photo")
     .populate("entityId", "content")
-    // .sort()
-    // .limitFields();
-  console.log(req.user._id);
+   
 
   if (!notifications)
     return next(
