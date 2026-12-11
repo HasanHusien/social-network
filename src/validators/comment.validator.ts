@@ -6,8 +6,8 @@ export const createCommentValidator = z.object({
       .string()
       .trim()
       .min(1, "Comment content is required")
-      .max(2000, "Comment content cannot exceed  2000 characters"),
+      .max(1000, "Comment content cannot exceed 1000 characters"),
 
-    parentCommentId: z.hex().length(24, "Invalid parent comment id"),
+    parentCommentId: z.hex().length(24, "Invalid parent comment id").nullish(),
   }),
 });

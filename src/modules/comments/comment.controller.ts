@@ -1,6 +1,6 @@
 import { isValidObjectId } from "mongoose";
 
-import { catchAsync, AppError } from "../../utils/index.js";
+import { catchAsync, AppError, APIFeatures } from "../../utils/index.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { Comment } from "./comment.model.js";
 import { Post } from "../posts/post.model.js";
@@ -8,9 +8,8 @@ import { deleteOne, updateOne } from "../../factories/crud.js";
 import { likeOne } from "../../factories/resource.js";
 import { Notification } from "../notifications/notification.model.js";
 
-// @route POST /posts/:postId/comments
 const createComment = catchAsync(async (req, res, next) => {
-  const { postId } = req.params;
+  const postId = req.params.postId;
   const { content, parentCommentId } = req.body;
 
   if (typeof postId !== "string" || !isValidObjectId(postId)) {
@@ -84,7 +83,6 @@ const createComment = catchAsync(async (req, res, next) => {
       message,
     });
   }
-  // if its a reply, also notify the parent comment author
   if (parentCommentId) {
     const parentComment = await Comment.findById(parentCommentId);
 
@@ -114,17 +112,14 @@ const createComment = catchAsync(async (req, res, next) => {
   });
 });
 
-// @route GET /posts/:postId/comments
 const getComments = catchAsync(async (req, res, next) => {
   const postId = req.params.postId;
-  const page: any = parseInt(req.query.page as string) || 1;
-  const limit: any = parseInt(req.query.limit as string) || 10;
 
-  if (!postId) {
-    return next(new AppError("please provide postId", HTTP_STATUS.BAD_REQUEST));
+  if (!isValidObjectId(postId) || typeof postId !== "string") {
+    return next(new AppError("Invalid post id", HTTP_STATUS.BAD_REQUEST));
   }
 
-  const post = await Post.findById(postId);
+  const post = await Post.exists({ _id: postId });
   if (!post) {
     return next(
       new AppError(
@@ -134,31 +129,21 @@ const getComments = catchAsync(async (req, res, next) => {
     );
   }
 
-  const filter = {
-    post: postId,
-    parentComment: null, // one level
-    active: true,
-  };
+  const features = new APIFeatures(
+    Comment.find({ post: postId, parentComment: null, active: true }),
+    req.query,
+  )
+    .filter(["likes", "createdAt"])
+    .sort()
+    .limitFields(["content", "likes", "createdAt"])
+    .paginate();
 
-  const comments = await Comment.find(filter)
-    .populate("author", "name photo")
-    .populate("post", "content")
-    .sort({ createdAt: -1 })
-    .skip((page - 1) * limit)
-    .limit(limit);
-
-  // const totalComments = await Comment.countDocuments(filter);
+  const comments = await features.query.populate("author", "name photo");
 
   res.status(HTTP_STATUS.OK).json({
     status: "success",
     result: comments.length,
     data: { comments },
-    // pagination: {
-    //   page: parseInt(page),
-    //   limit: parseInt(limit),
-    //   totalComments,
-    //   pages: Math.ceil(totalComments / limit),
-    // },
   });
 });
 

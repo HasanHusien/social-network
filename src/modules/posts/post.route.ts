@@ -12,6 +12,7 @@ import { protect } from "../../middlewares/protect.js";
 import { createComment, getComments } from "../comments/comment.controller.js";
 import { validate } from "../../middlewares/validate.js";
 import { createPostValidator } from "../../validators/post.validator.js";
+import { createCommentValidator } from "../../validators/comment.validator.js";
 
 router.use(protect);
 router.get("/", getAllPosts);
@@ -20,6 +21,9 @@ router.route("/:id").get(getPost).patch(updatePost).delete(deletePost);
 router.patch("/:id/likes", likePost);
 
 // comment routes
-router.route("/:postId/comments").get(getComments).post(createComment);
+router
+  .route("/:postId/comments")
+  .get(getComments)
+  .post(validate(createCommentValidator), createComment);
 
 export default router;

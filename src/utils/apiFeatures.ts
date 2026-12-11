@@ -1,67 +1,61 @@
-class APIFeatures {
-  public query: any;
-  public queryString: any;
+import { Query } from "mongoose";
+import type { ParsedQs } from "qs";
 
-  constructor(query: any, queryString: any) {
-    this.query = query;
-    this.queryString = queryString;
-  }
+class APIFeatures<T = unknown> {
+  constructor(
+    public query: Query<T[], T>,
+    private queryString: ParsedQs,
+  ) {}
 
-  filter(): this {
-    const queryObj = { ...this.queryString };
-    const excludedFields = ["page", "sort", "limit", "fields"];
-    excludedFields.forEach((el) => delete queryObj[el]);
+  filter(allowed: string[] = []): this {
+    const queryObj: Record<string, unknown> = {};
+    for (const key of allowed) {
+      if (key in this.queryString) queryObj[key] = this.queryString[key];
+    }
 
-    // 1B) Advanced filtering
-    let queryStr = JSON.stringify(queryObj);
-    queryStr = queryStr.replace(/\b(gte|gt|lte|lt)\b/g, (match) => `$${match}`);
+    const queryStr = JSON.stringify(queryObj).replace(
+      /"(gte|gt|lte|lt)"\s*:/g,
+      (_, op) => `"$${op}":`,
+    );
 
     this.query = this.query.find(JSON.parse(queryStr));
-
     return this;
   }
 
-  sort(): this {
-    if (this.queryString.sort) {
-      const sortBy = (this.queryString.sort as string).split(",").join(" ");
-      this.query = this.query.sort(sortBy);
-    } else {
-      this.query = this.query.sort("-createdAt");
-    }
+  sort(allowed: string[] = ["createdAt", "likes"]): this {
+    const raw =
+      typeof this.queryString.sort === "string" ? this.queryString.sort : "";
+    const fields = raw
+      .split(",")
+      .filter((f) => f && allowed.includes(f.replace(/^-/, "")));
 
+    this.query = this.query.sort(
+      fields.length ? fields.join(" ") : "-createdAt",
+    );
     return this;
   }
 
-  limitFields(): this {
-    if (this.queryString.fields) {
-      const fields = (this.queryString.fields as string).split(",").join(" ");
-      this.query = this.query.select(fields);
-    } else {
-      this.query = this.query.select("-__v");
-    }
+  limitFields(allowed: string[] = []): this {
+    const raw =
+      typeof this.queryString.fields === "string"
+        ? this.queryString.fields
+        : "";
+    const fields = raw.split(",").filter((f) => allowed.includes(f));
 
+    this.query = this.query.select(fields.length ? fields.join(" ") : "-__v");
     return this;
   }
 
-  paginate(): this {
-    const page = Number(this.queryString.page) * 1 || 1;
-    const limit = Number(this.queryString.limit) * 1 || 100;
-    const skip = (page - 1) * limit;
+  paginate(maxLimit = 100): this {
+    const page = Math.max(Number(this.queryString.page) || 1, 1);
+    const limit = Math.min(
+      Math.max(Number(this.queryString.limit) || 20, 1),
+      maxLimit,
+    );
 
-    this.query = this.query.skip(skip).limit(limit);
-
+    this.query = this.query.skip((page - 1) * limit).limit(limit);
     return this;
   }
 }
 
 export { APIFeatures };
-/*
-
-GET http://localhost:3000/api/posts
-GET http://localhost:3000/api/posts?likes[gte]=10
-GET http://localhost:3000/api/posts?sort=-likes,createdAt
-GET http://localhost:3000/api/posts?fields=title,likes
-GET http://localhost:3000/api/posts?page=2&limit=5
-GET http://localhost:3000/api/posts?likes[gte]=10&sort=-likes&fields=title,likes&page=1&limit=3
-
-*/

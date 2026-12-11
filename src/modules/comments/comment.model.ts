@@ -15,7 +15,7 @@ const commentSchema = new mongoose.Schema(
     content: {
       type: String,
       required: [true, "please add comment text"],
-      maxlength: [1000, "max size for content 1000 letters"],
+      maxlength: [1000, "max size for content 1000 characters"],
       trim: true,
     },
     parentComment: {
