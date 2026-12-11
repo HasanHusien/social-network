@@ -1,9 +1,8 @@
-import { catchAsync } from "../../utils/catchAsync.js";
-import { AppError } from "../../utils/appError.js";
+import { catchAsync, AppError } from "../../utils/index.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
-import { Post } from "./post.model.js";
 import { deleteOne, getAll, getOne, updateOne } from "../../factories/crud.js";
 import { likeOne } from "../../factories/resource.js";
+import { Post } from "./post.model.js";
 import { Notification } from "../notifications/notification.model.js";
 
 const createPost = catchAsync(async (req, res, next) => {
