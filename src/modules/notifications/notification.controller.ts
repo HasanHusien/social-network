@@ -6,36 +6,37 @@ const getNotifications = catchAsync(async (req, res, next) => {
   const features = new APIFeatures(
     Notification.find({
       recipient: req.user._id,
-      active: true,
     }),
     req.query,
-  );
+  )
+    .sort()
+    .limitFields()
+    .paginate();
+
   const notifications = await features.query
     .populate("sender", "name photo")
-    .populate("entityId", "content")
-   
+    .populate("entityId", "content");
 
   if (!notifications)
     return next(
       new AppError("Cannot found the notification", HTTP_STATUS.BAD_REQUEST),
     );
 
-  const unreadNotificationCount = await Notification.countDocuments({
+  const unreadNotification = await Notification.countDocuments({
     recipient: req.user._id,
     isRead: false,
-    active: true,
   });
 
   res.status(HTTP_STATUS.CREATED).json({
     status: "success",
+    result: notifications.length,
+    unreadNotification,
     data: {
       notifications,
-      unreadNotificationCount,
     },
   });
 });
 
-// @route PUT /network/notification/:id/read
 const markNotificationAsRead = catchAsync(async (req, res, next) => {
   const notification = await Notification.findByIdAndUpdate(
     {
@@ -60,7 +61,6 @@ const markNotificationAsRead = catchAsync(async (req, res, next) => {
   });
 });
 
-// @route PUT /network/notifications/read-all
 const markAllNotificationAsRead = catchAsync(async (req, res, next) => {
   const notifications = await Notification.updateMany(
     { recipient: req.user._id, isRead: false },
@@ -81,7 +81,6 @@ const markAllNotificationAsRead = catchAsync(async (req, res, next) => {
   });
 });
 
-// @route DELETE /network/notifications/:id
 const deleteNotification = catchAsync(async (req, res, _next) => {
   await Notification.findByIdAndDelete({
     _id: req.params.id,
@@ -94,21 +93,18 @@ const deleteNotification = catchAsync(async (req, res, _next) => {
   });
 });
 
-// @route GET /network/notifications/stats
 const getNotificationStats = catchAsync(async (req, res, next) => {
   const unreadCount = await Notification.countDocuments({
     recipient: req.user._id,
     isRead: false,
-    active: true,
   });
 
   const totalCount = await Notification.countDocuments({
     recipient: req.user._id,
-    active: true,
   });
 
   const typeStatus = await Notification.aggregate([
-    { $match: { recipient: req.user._id, active: true } },
+    { $match: { recipient: req.user._id } },
     { $group: { _id: "$type", count: { $sum: 1 } } },
   ]);
 

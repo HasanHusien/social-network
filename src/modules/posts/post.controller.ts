@@ -30,7 +30,7 @@ const createPost = catchAsync(async (req, res, next) => {
       recipient: userId,
       sender: req.user._id,
       type: "mention",
-      entityType: "post",
+      entityType: "Post",
       entityId: post._id,
       message: `${req.user.name} mentioned you in post`,
     }));

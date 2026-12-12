@@ -26,7 +26,7 @@ const notificationSchema = new mongoose.Schema<
     },
     entityType: {
       type: String,
-      enum: ["post", "comment", "user"],
+      enum: ["Post", "Comment", "User"],
       required: [true, "Entity type is required"],
     },
     entityId: {
@@ -48,10 +48,6 @@ const notificationSchema = new mongoose.Schema<
     },
     groupKey: {
       type: String,
-    },
-    active: {
-      type: Boolean,
-      default: true,
     },
   },
   { timestamps: true },

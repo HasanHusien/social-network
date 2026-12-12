@@ -78,7 +78,7 @@ const createComment = catchAsync(async (req, res, next) => {
       recipient: post.author,
       sender: req.user._id,
       type: notificationType,
-      entityType: "comment",
+      entityType: "Comment",
       entityId: comment._id,
       message,
     });
@@ -99,7 +99,7 @@ const createComment = catchAsync(async (req, res, next) => {
         recipient: parentComment.author,
         sender: req.user._id,
         type: "reply",
-        entityType: "comment",
+        entityType: "Comment",
         entityId: comment._id,
         message: `${req.user.name} replied to your comment`,
       });

@@ -38,7 +38,7 @@ const followUser = catchAsync(async (req, res, next) => {
     );
   }
 
-  // to prevent following twice
+  // prevent following twice
   const hasFollowed = await Follow.findOne({
     follower: sourceUserId,
     following: targetUserId!,
@@ -70,7 +70,7 @@ const followUser = catchAsync(async (req, res, next) => {
       recipient: targetUserId,
       sender: sourceUserId,
       type: "follow",
-      entityType: "user",
+      entityType: "User",
       entityId: sourceUserId,
       message: `${req.user.name} started following you`,
     });
@@ -79,7 +79,7 @@ const followUser = catchAsync(async (req, res, next) => {
       recipient: targetUserId,
       sender: sourceUserId,
       type: "follow_request",
-      entityType: "user",
+      entityType: "User",
       entityId: sourceUserId,
       message: `${req.user.name} sent you a follow request`,
     });
@@ -162,7 +162,7 @@ const acceptFollowRequests = catchAsync(async (req, res, next) => {
     recipient: requesterId,
     sender: currentUserId,
     type: "follow",
-    entityType: "user",
+    entityType: "User",
     entityId: currentUserId,
     message: `${req.user.name} accepted your follow request`,
   });
@@ -173,26 +173,25 @@ const acceptFollowRequests = catchAsync(async (req, res, next) => {
   });
 });
 
-// @route   PUT /api/follow/:userId/reject
 const rejectFollowRequests = catchAsync(async (req, res, next) => {
-  const sourceUserId = req.user._id;
-  const targetUserId = req.params.userId;
+  const currentUserId = req.user._id;
+  const requesterUserId = req.params.userId;
 
-  if (!targetUserId)
-    return next(new AppError("Invalid Id", HTTP_STATUS.BAD_REQUEST));
+  if (!requesterUserId)
+    return next(new AppError("Invalid Id", HTTP_STATUS.NOT_FOUND));
 
   const follow = await Follow.findOneAndDelete({
-    follower: targetUserId,
-    following: sourceUserId,
+    follower: requesterUserId,
+    following: currentUserId,
     status: "pending",
   });
 
   if (!follow)
     return next(
-      new AppError("Cannot found follow request", HTTP_STATUS.BAD_REQUEST),
+      new AppError("Cannot found follow request", HTTP_STATUS.NOT_FOUND),
     );
 
-  res.status(HTTP_STATUS.ACCEPTED).json({
+  res.status(HTTP_STATUS.OK).json({
     status: "success",
     message: "Follow request rejected",
   });
@@ -217,7 +216,6 @@ const getFollowRequests = catchAsync(async (req, res, next) => {
     },
   });
 });
-// @route GET network/follow/userId/status
 const getFollowStats = catchAsync(async (req, res, next) => {
   const userId = req.params.userId;
 

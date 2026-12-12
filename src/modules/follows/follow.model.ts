@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 
-
 const followSchema = new mongoose.Schema(
   {
     follower: {
@@ -21,7 +20,7 @@ const followSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-
+followSchema.index({ createdAt: -1 });
 followSchema.index({ follower: 1, following: 1 }, { unique: true });
 
 export const Follow = mongoose.model("Follow", followSchema);
