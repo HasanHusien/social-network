@@ -21,6 +21,6 @@ router.put("/:userId/accept", acceptFollowRequests);
 router.put("/:userId/reject", rejectFollowRequests);
 
 router.get("/:userId/status", getFollowStats);
-router.get("requests", getFollowRequests);
+router.get("/requests", getFollowRequests);
 
 export default router;
