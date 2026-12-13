@@ -24,13 +24,11 @@ const multerFilter = (_req: any, file: any, cb: any) => {
   }
 };
 
-// @route PATCH /network/users/updateMe
 const uploadUserPhoto = multer({
   storage: multer.memoryStorage(),
   fileFilter: multerFilter,
 }).single("photo");
 
-// @route PATCH /network/users/updateMe
 const resizeUserPhoto = catchAsync(async (req, _res, next) => {
   if (!req.file) return next();
 
@@ -45,7 +43,6 @@ const resizeUserPhoto = catchAsync(async (req, _res, next) => {
   next();
 });
 
-// @route PATCH /network/users/updateMe
 const updateMe = catchAsync(async (req, res, next) => {
   if (req.body.password) {
     return next(

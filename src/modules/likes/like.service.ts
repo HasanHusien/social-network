@@ -10,7 +10,7 @@ const getModel = (entityType: "Post" | "Comment") =>
   entityType === "Post" ? Post : Comment;
 
 export const toggleLike = async (
-  userId: string,
+  user: any,
   entityType: "Post" | "Comment",
   entityId: any,
 ) => {
@@ -25,7 +25,7 @@ export const toggleLike = async (
   }
 
   const removed = await Like.findOneAndDelete({
-    user: userId,
+    user: user._id,
     entityType,
     entityId,
   });
@@ -39,8 +39,9 @@ export const toggleLike = async (
     return { liked: false, likesCount: updated.likesCount };
   }
 
+  // for fix slow network issues
   try {
-    await Like.create({ user: userId, entityType, entityId });
+    await Like.create({ user: user._id, entityType, entityId });
   } catch (err: any) {
     if (err.code === 11000) {
       return { liked: true, likesCount: target.likesCount };
@@ -53,15 +54,15 @@ export const toggleLike = async (
     { $inc: { likesCount: 1 } },
     { new: true },
   );
-
-  // update ...
-  // await Notification.createNotification({
-  //   recipient: target.author,
-  //   sender: req.user._id!,
-  //   type: "like",
-  //   entityType,
-  //   entityId: target._id,
-  //   message: `${req.user!.name} gave you a like!`,
-  // });
+  if (!removed) {
+    await Notification.createNotification({
+      recipient: target.author,
+      sender: user._id,
+      type: "like",
+      entityType,
+      entityId,
+      message: `${user.name} gave you a like!`,
+    });
+  }
   return { liked: true, likesCount: updated.likesCount };
 };
