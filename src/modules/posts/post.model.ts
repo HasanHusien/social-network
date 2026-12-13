@@ -28,16 +28,6 @@ const postSchema = new mongoose.Schema(
       enum: ["public", "private", "followers"],
       default: "public",
     },
-    likes: [
-      {
-        user: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "User",
-          required: true,
-        },
-        createdAt: { type: Date, default: Date.now },
-      },
-    ],
     likesCount: {
       type: Number,
       default: 0,

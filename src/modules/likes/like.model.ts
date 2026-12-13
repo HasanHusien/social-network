@@ -9,7 +9,7 @@ const likeSchema = new mongoose.Schema(
     },
     entityType: {
       type: String,
-      enum: ["post", "comment"],
+      enum: ["Post", "Comment"],
       required: [true, "Entity type is required"],
     },
     entityId: {

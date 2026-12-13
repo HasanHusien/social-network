@@ -92,7 +92,6 @@ const deleteNotification = catchAsync(async (req, res, _next) => {
     message: "Notification deleted successfully",
   });
 });
-
 const getNotificationStats = catchAsync(async (req, res, next) => {
   const unreadCount = await Notification.countDocuments({
     recipient: req.user._id,

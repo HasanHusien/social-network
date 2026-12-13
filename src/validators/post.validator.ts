@@ -20,6 +20,7 @@ export const createPostValidator = z.object({
 
     mentions: z
       .array(z.hex().length(24, "Invalid user id"))
-      .max(20, "max mentions count is 20"),
+      .max(20, "max mentions count is 20")
+      .optional(),
   }),
 });
