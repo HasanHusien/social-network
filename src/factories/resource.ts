@@ -1,61 +1,37 @@
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 import { Follow } from "../modules/follows/follow.model.js";
 import { User } from "../modules/index.js";
-import { Notification } from "../modules/notifications/notification.model.js";
+import { Like } from "../modules/likes/like.model.js";
 import { APIFeatures, AppError, catchAsync } from "../utils/index.js";
 import type { NextFunction, Request, Response } from "express";
 
-const likeOne = (Model: any) =>
-  catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-    const doc = await Model.findById(req.params.id);
+const getModelLikes = (entityType: "Post" | "Comment") =>
+  catchAsync(async (req, res, next) => {
+    const id = req.params.id;
+    if (!id) return next(new AppError("Invalid id", HTTP_STATUS.NOT_FOUND));
 
-    if (!doc) {
-      return next(
-        new AppError("Document not found, Or wrong id", HTTP_STATUS.NOT_FOUND),
-      );
-    }
+    const features = new APIFeatures(
+      Like.find({
+        entityType,
+        entityId: id,
+      }),
+      req.query,
+    )
+      .sort()
+      .limitFields()
+      .paginate();
 
-    const userId = req.user._id.toString();
-    const isLiked = doc.likes.some(
-      (like: any) => like.user.toString() === userId,
-    );
-
-    if (isLiked) {
-      doc.likes = doc.likes.filter(
-        (like: any) => like.user.toString() !== userId,
-      );
-    } else {
-      // liked
-      doc.likes.push({ user: userId });
-    }
-
-    doc.likesCount = doc.likes.length;
-    await doc.save();
-
-    const isValidLike = doc.author.toString() !== req.user._id.toString();
-
-    if (!isLiked && isValidLike) {
-      await Notification.createNotification({
-        recipient: doc.author,
-        sender: req.user._id,
-        type: "like",
-        entityType: "post",
-        entityId: doc._id,
-        message: `${req.user.name} gave you a like!`,
-      });
-    }
+    const likes = await features.query.populate("user", "name photo");
 
     res.status(HTTP_STATUS.OK).json({
       status: "success",
-      message: isLiked ? "unliked" : "liked",
+      likesCount: likes.length,
       data: {
-        likesCount: doc.likesCount,
-        isLiked: !isLiked,
+        likes,
       },
     });
   });
 
-// @route  GET /api/follow/:userId/followers | following
 const getFollowList = (type: any) =>
   catchAsync(async (req, res, next) => {
     const { userId } = req.params;
@@ -105,4 +81,4 @@ const getFollowList = (type: any) =>
     });
   });
 
-export { likeOne, getFollowList };
+export { getModelLikes, getFollowList };

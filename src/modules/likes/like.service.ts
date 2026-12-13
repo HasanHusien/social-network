@@ -4,8 +4,9 @@ import { AppError } from "../../utils/appError.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { Like } from "./like.model.js";
 import { Comment } from "../comments/comment.model.js";
+import { Notification } from "../notifications/notification.model.js";
 
-const getEntityModel = (entityType: "Post" | "Comment") =>
+const getModel = (entityType: "Post" | "Comment") =>
   entityType === "Post" ? Post : Comment;
 
 export const toggleLike = async (
@@ -17,7 +18,7 @@ export const toggleLike = async (
     throw new AppError("Invalid id", HTTP_STATUS.BAD_REQUEST);
   }
 
-  const TargetModel: any = getEntityModel(entityType);
+  const TargetModel: any = getModel(entityType);
   const target = await TargetModel.findOne({ _id: entityId });
   if (!target) {
     throw new AppError(`${entityType} not found`, HTTP_STATUS.NOT_FOUND);
@@ -52,5 +53,15 @@ export const toggleLike = async (
     { $inc: { likesCount: 1 } },
     { new: true },
   );
+
+  // update ...
+  // await Notification.createNotification({
+  //   recipient: target.author,
+  //   sender: req.user._id!,
+  //   type: "like",
+  //   entityType,
+  //   entityId: target._id,
+  //   message: `${req.user!.name} gave you a like!`,
+  // });
   return { liked: true, likesCount: updated.likesCount };
 };

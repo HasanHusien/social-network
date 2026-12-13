@@ -1,7 +1,6 @@
 import { catchAsync, AppError } from "../../utils/index.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { deleteOne, getAll, getOne, updateOne } from "../../factories/crud.js";
-import { likeOne } from "../../factories/resource.js";
 import { Post } from "./post.model.js";
 import { Notification } from "../notifications/notification.model.js";
 
@@ -57,6 +56,5 @@ const getPost = getOne(
 
 const updatePost = updateOne(Post);
 const deletePost = deleteOne(Post);
-const likePost = likeOne(Post);
 
-export { createPost, getPost, getAllPosts, updatePost, deletePost, likePost };
+export { createPost, getPost, getAllPosts, updatePost, deletePost };

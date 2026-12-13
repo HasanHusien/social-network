@@ -5,7 +5,6 @@ import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { Comment } from "./comment.model.js";
 import { Post } from "../posts/post.model.js";
 import { deleteOne, updateOne } from "../../factories/crud.js";
-import { likeOne } from "../../factories/resource.js";
 import { Notification } from "../notifications/notification.model.js";
 
 const createComment = catchAsync(async (req, res, next) => {
@@ -149,12 +148,5 @@ const getComments = catchAsync(async (req, res, next) => {
 
 const updateComment = updateOne(Comment);
 const deleteComment = deleteOne(Comment);
-const likeComment = likeOne(Comment);
 
-export {
-  createComment,
-  getComments,
-  updateComment,
-  deleteComment,
-  likeComment,
-};
+export { createComment, getComments, updateComment, deleteComment };

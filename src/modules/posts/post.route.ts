@@ -12,13 +12,14 @@ import { createComment, getComments } from "../comments/comment.controller.js";
 import { validate } from "../../middlewares/validate.js";
 import { createPostValidator } from "../../validators/post.validator.js";
 import { createCommentValidator } from "../../validators/comment.validator.js";
-import { togglePostLike } from "../likes/like.controller.js";
+import { getPostLikes, togglePostLike } from "../likes/like.controller.js";
 
 router.use(protect);
 router.get("/", getAllPosts);
 router.post("/new", validate(createPostValidator), createPost);
 router.route("/:id").get(getPost).patch(updatePost).delete(deletePost);
 router.patch("/:id/like", togglePostLike);
+router.get("/:id/likes", getPostLikes);
 
 // comment routes
 router
